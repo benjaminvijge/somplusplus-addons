@@ -2,7 +2,7 @@
 
 <div align="center">
 
-# 🚀 Add-ons verschijnen naar verwachting begin december!
+# 🚀 Add-ons verschijnen naar verwachting begin-midden december!
 
 <a href="https://somplusplus.nl" target="_blank">
   <img src="https://img.shields.io/badge/Bezoek%20somplusplus.nl-Info%20&%20Meer-0052b4?style=for-the-badge&logo=world&logoColor=white" alt="Bezoek somplusplus.nl">
