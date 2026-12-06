@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Som++ add-on manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "apiVersion", "id", "name", "version", "description"],
+  "properties": {
+    "format": { "const": "sompp-addon" },
+    "formatVersion": { "const": 1 },
+    "apiVersion": { "enum": [1, 2] },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "version": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "icon": { "type": "string", "pattern": "^assets/[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\\.(png|jpe?g|webp)$" },
+    "screenshots": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^assets/[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\\.(png|jpe?g|webp)$" }
+    },
+    "permissions": { "type": "array", "items": { "const": "somtoday.full" }, "uniqueItems": true, "maxItems": 1 },
+    "entrypoint": { "const": "main.js" },
+    "tabs": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "content"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,29}$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "location": { "enum": ["settings", "navigation"] },
+          "content": {
+            "type": "array",
+            "maxItems": 32,
+            "items": { "oneOf": [ { "$ref": "#/$defs/textBlock" }, { "$ref": "#/$defs/linkBlock" }, { "$ref": "#/$defs/dividerBlock" } ] }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": { "apiVersion": { "const": 1 }, "permissions": { "type": "array", "maxItems": 0 } },
+      "required": ["tabs"],
+      "not": { "required": ["entrypoint"] },
+      "allOf": [ { "properties": { "tabs": { "minItems": 1 } } } ]
+    },
+    {
+      "properties": { "apiVersion": { "const": 2 }, "permissions": { "type": "array", "maxItems": 0 }, "entrypoint": { "const": "main.js" } },
+      "required": ["permissions", "entrypoint"]
+    },
+    {
+      "properties": { "apiVersion": { "const": 2 }, "permissions": { "const": ["somtoday.full"] }, "entrypoint": { "const": "main.js" } },
+      "required": ["permissions", "entrypoint"]
+    }
+  ],
+  "$defs": {
+    "textBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text"],
+      "properties": {
+        "type": { "enum": ["heading", "paragraph", "notice"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "linkBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text", "url"],
+      "properties": {
+        "type": { "const": "link" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" }
+      }
+    },
+    "dividerBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": { "type": { "const": "divider" } }
+    }
+  }
+}
